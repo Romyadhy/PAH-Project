@@ -1,4 +1,3 @@
-import { Separator } from "@/components/ui/separator";
 import { company } from "@/config/company";
 
 import { DemoBanner } from "./demo-banner";
@@ -9,7 +8,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-full flex-1">
       <aside className="hidden w-60 shrink-0 border-r p-4 md:block">
         <p className="px-3 pb-3 text-sm font-semibold">{company.name}</p>
-        <Separator className="mb-3" />
+        <hr className="mb-3 border-t" />
         <SidebarNav className="flex-col" />
       </aside>
 
