@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+# SDD workspace (never committed)
 .superpowers/
 
 # debug
