@@ -172,7 +172,7 @@ const activities = [
     id: "seed-activity-oldtown-created",
     leadId: "seed-lead-oldtown",
     type: "lead_created" as const,
-    description: "Lead created from website inquiry.",
+    description: "Lead captured from website visit (no inquiry stored).",
     createdAt: daysAgo(1),
   },
   {
@@ -210,9 +210,12 @@ async function main() {
     });
   }
 
-  // Activities have no natural key; replace the seed leads' timelines so re-runs stay stable.
-  await prisma.leadActivity.deleteMany({ where: { leadId: { in: leads.map((lead) => lead.id) } } });
-  await prisma.leadActivity.createMany({ data: activities });
+  const activityIds = activities.map((activity) => activity.id);
+
+  await prisma.$transaction([
+    prisma.leadActivity.deleteMany({ where: { id: { in: activityIds } } }),
+    prisma.leadActivity.createMany({ data: activities }),
+  ]);
 
   const [leadCount, propertyCount, inquiryCount, activityCount] = await Promise.all([
     prisma.lead.count(),
@@ -222,7 +225,7 @@ async function main() {
   ]);
 
   console.log(
-    `Seeded ${leadCount} leads, ${propertyCount} properties, ${inquiryCount} inquiries, ${activityCount} activities.`,
+    `Database now has ${leadCount} leads, ${propertyCount} properties, ${inquiryCount} inquiries, ${activityCount} activities.`,
   );
 }
 
