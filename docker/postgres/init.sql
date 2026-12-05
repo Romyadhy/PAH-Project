@@ -1,0 +1,1 @@
+CREATE DATABASE property_ai_hub_test;

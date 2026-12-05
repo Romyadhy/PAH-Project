@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LeadStatus {
+  new
+  qualified
+  contacted
+  appointment_pending
+  appointment_scheduled
+  quotation_pending
+  negotiation
+  won
+  lost
+}
+
+enum LeadPriority {
+  high
+  medium
+  low
+}
+
+enum LeadSource {
+  website
+  manual
+  referral
+  demo_import
+}
+
+enum LeadIntent {
+  purchase
+  rent
+  unknown
+}
+
+enum ActivityType {
+  lead_created
+  lead_updated
+  note_added
+  inquiry_received
+}
+
+model Lead {
+  id           String       @id @default(cuid())
+  name         String
+  email        String?
+  phone        String?
+  source       LeadSource   @default(manual)
+  status       LeadStatus   @default(new)
+  priority     LeadPriority?
+  location     String?
+  propertyType String?
+  budgetMin    Decimal?     @db.Decimal(12, 2)
+  budgetMax    Decimal?     @db.Decimal(12, 2)
+  currency     String
+  intent       LeadIntent   @default(unknown)
+  assignedToId String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  inquiries  Inquiry[]
+  activities LeadActivity[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([email])
+  @@index([createdAt])
+}
+
+model Inquiry {
+  id               String     @id @default(cuid())
+  leadId           String
+  lead             Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  message          String
+  source           LeadSource @default(website)
+  receivedAt       DateTime   @default(now())
+  extractionStatus String     @default("pending")
+  extractedData    Json?
+
+  @@index([leadId])
+}
+
+model Property {
+  id                 String   @id @default(cuid())
+  title              String
+  referenceCode      String   @unique
+  description        String
+  type               String
+  location           String
+  price              Decimal  @db.Decimal(12, 2)
+  currency           String
+  bedrooms           Int?
+  bathrooms          Int?
+  availabilityStatus String   @default("available")
+  coverImageUrl      String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model LeadActivity {
+  id          String       @id @default(cuid())
+  leadId      String
+  lead        Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type        ActivityType
+  description String
+  metadata    Json?
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+}
